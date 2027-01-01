@@ -10,7 +10,7 @@ namespace GrocListApi.Core.Interfaces
         Task<GroceryListItem?> Get(int id);
         Task<GroceryListItem> Add(GroceryListItem groceryListItem);
         Task<GroceryListItem?> Update(GroceryListItem groceryListItem);
-        Task<GroceryListItem?> Delete(GroceryListItem groceryListItem);
+        Task<GroceryListItem?> Delete(int id);
         Task<IEnumerable<string?>> GetSuggestions(string query);
     }
 }
