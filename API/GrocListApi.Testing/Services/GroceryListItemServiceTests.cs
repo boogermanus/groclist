@@ -7,13 +7,11 @@ using Moq;
 namespace GrocListApi.Testing.Services;
 
 [TestFixture]
-public class GroceryListItemServiceTests
+public class GroceryListItemServiceTests : GroceryServiceTestsBase
 {
     private const int ItemId = 1;
-    private const int ListId = 10;
 
     private Mock<IGroceryListItemRepository> _itemRepository = null!;
-    private Mock<IGroceryListRepository> _listRepository = null!;
     private GroceryListItemService _service = null!;
     
     private static GroceryListItem CreateItem(int id = ItemId) =>
@@ -21,16 +19,6 @@ public class GroceryListItemServiceTests
 
     private void SetupItem(GroceryListItem? item) =>
         _itemRepository.Setup(r => r.Get(ItemId)).ReturnsAsync(item);
-
-    private void SetupList(GroceryList? list) =>
-        _listRepository.Setup(r => r.Get(ListId)).ReturnsAsync(list);
-
-    private static async Task AssertThrowsWithStatus(Func<Task> action, HttpStatusCode expected)
-    {
-        var exception = await Assert.ThrowsAsync<HttpRequestException>(action);
-
-        Assert.That(exception!.StatusCode, Is.EqualTo(expected));
-    }
 
     private void VerifyNeverUpdated() =>
         _itemRepository.Verify(r => r.Update(It.IsAny<GroceryListItem>()), Times.Never);
@@ -41,10 +29,8 @@ public class GroceryListItemServiceTests
     [SetUp]
     public void SetUp()
     {
-        // Strict mocks throw on any repository call a test did not set up.
         _itemRepository = new Mock<IGroceryListItemRepository>(MockBehavior.Strict);
-        _listRepository = new Mock<IGroceryListRepository>(MockBehavior.Strict);
-        _service = new GroceryListItemService(_itemRepository.Object, _listRepository.Object);
+        _service = new GroceryListItemService(_itemRepository.Object, ListRepository.Object);
     }
 
     [Test]
@@ -123,8 +109,8 @@ public class GroceryListItemServiceTests
 
         await AssertThrowsWithStatus(() => _service.UpdateAsync(item), HttpStatusCode.Conflict);
 
-        _listRepository.Verify(r => r.Get(ListId), Times.Once);
-        _listRepository.Verify(r => r.Get(99), Times.Never);
+        ListRepository.Verify(r => r.Get(ListId), Times.Once);
+        ListRepository.Verify(r => r.Get(99), Times.Never);
     }
 
     [Test]

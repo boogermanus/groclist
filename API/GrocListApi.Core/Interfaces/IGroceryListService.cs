@@ -7,14 +7,14 @@ namespace GrocListApi.Core.Interfaces
 {
     public interface IGroceryListService
     {
-        Task<IEnumerable<GroceryList>> GetAll();
-        Task<GroceryList?> Get(int id);
-        Task<GroceryList> Add(GroceryList groceryList);
-        Task<GroceryList?> Update(GroceryList groceryList);
-        Task<GroceryList?> Delete(GroceryList groceryList);
-        Task<IEnumerable<GroceryList>> GetAllForUser();
-        Task<IEnumerable<string?>> GetSuggestions(string text);
-        Task<GroceryListUserModel> AddUserToGroceryList(GroceryListUserModel model);
+        Task<IEnumerable<GroceryList>> GetAllAsync();
+        Task<GroceryList?> GetByIdAsync(int id);
+        Task<GroceryList> AddAsync(GroceryList groceryList);
+        Task<GroceryList?> UpdateAsync(GroceryList groceryList);
+        Task<GroceryList?> DeleteAsync(int id);
+        Task<IEnumerable<GroceryList>> GetAllForUserAsync();
+        Task<IEnumerable<string?>> GetSuggestionsAsync(string text);
+        Task<GroceryListUserModel> AddUserToGroceryListAsync(GroceryListUserModel model);
         Task<GroceryListUserModel?> DeleteUserFromGroceryListAsync(GroceryListUserModel model);
         Task<GroceryList?> GetAsync(int id);
 

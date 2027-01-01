@@ -1,4 +1,5 @@
-﻿using GrocListApi.Core.ApiModels;
+﻿using System.Net;
+using GrocListApi.Core.ApiModels;
 using GrocListApi.Core.Interfaces;
 using GrocListApi.Core.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -19,14 +20,14 @@ namespace GrocListApi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Get()
+        public async Task<IActionResult> GetAsync()
         {
-            var all = await _groceryListService.GetAll();
+            var all = await _groceryListService.GetAllAsync();
             return Ok(all.ToApiModels().ToList());
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> Get(int id)
+        public async Task<IActionResult> GetAsync(int id)
         {
             try
             {
@@ -44,11 +45,11 @@ namespace GrocListApi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Post([FromBody] GroceryListModel groceryList)
+        public async Task<IActionResult> PostAsync([FromBody] GroceryListModel groceryList)
         {
             try
             {
-                var newList = await _groceryListService.Add(groceryList.ToDomainModel());
+                var newList = await _groceryListService.AddAsync(groceryList.ToDomainModel());
                 return Ok(newList.ToApiModel());
             }
             catch (UnauthorizedAccessException uae)
@@ -62,22 +63,27 @@ namespace GrocListApi.Controllers
             }
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Put(int id, [FromBody] GroceryListModel updatedGroceryList)
+        [HttpPut]
+        public async Task<IActionResult> PutAsync([FromBody] GroceryListModel model)
         {
-            var groceryList = await _groceryListService.Get(id);
-
-            if (groceryList == null)
-                return NotFound();
-
             try
             {
-                var updatedList = await _groceryListService.Update(updatedGroceryList.ToDomainModel());
-                return Ok(updatedList?.ToApiModel());
+                var updated = await _groceryListService.UpdateAsync(model.ToDomainModel());
+
+                return Ok(updated?.ToApiModel());
             }
-            catch (UnauthorizedAccessException uae)
+            catch (UnauthorizedAccessException e)
             {
-                return Unauthorized(uae);
+                return Unauthorized(e.Message);
+            }
+            catch (HttpRequestException e)
+            {
+                return e.StatusCode switch
+                {
+                    HttpStatusCode.NotFound => NotFound(e.Message),
+                    HttpStatusCode.Conflict => Conflict(e.Message),
+                    _ => BadRequest(e.Message)
+                };
             }
             catch (Exception e)
             {
@@ -86,22 +92,27 @@ namespace GrocListApi.Controllers
             }
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteAsync(int id)
         {
-            var groceryList = await _groceryListService.Get(id);
-
-            if (groceryList == null)
-                return NotFound();
-
             try
             {
-                await _groceryListService.Delete(groceryList);
-                return NoContent();
+                var deleted = await _groceryListService.DeleteAsync(id);
+
+                return Ok(deleted?.ToApiModel());
             }
-            catch (UnauthorizedAccessException uae)
+            catch (UnauthorizedAccessException e)
             {
-                return Unauthorized(uae);
+                return Unauthorized(e.Message);
+            }
+            catch (HttpRequestException e)
+            {
+                return e.StatusCode switch
+                {
+                    HttpStatusCode.NotFound => NotFound(e.Message),
+                    HttpStatusCode.Conflict => Conflict(e.Message),
+                    _ => BadRequest(e.Message)
+                };
             }
             catch (Exception e)
             {
@@ -111,24 +122,24 @@ namespace GrocListApi.Controllers
         }
 
         [HttpGet("GetAllForUser")]
-        public async Task<IActionResult> GetAllForUser()
+        public async Task<IActionResult> GetAllForUserAsync()
         {
-            var lists = await _groceryListService.GetAllForUser();
+            var lists = await _groceryListService.GetAllForUserAsync();
             return Ok(lists.Select(l => l.ToApiModel()));
         }
 
         [HttpGet("GetSuggestions")]
-        public async Task<IActionResult> GetSuggestions([FromQuery] string text)
+        public async Task<IActionResult> GetSuggestionsAsync([FromQuery] string text)
         {
-            return Ok(await _groceryListService.GetSuggestions(text));
+            return Ok(await _groceryListService.GetSuggestionsAsync(text));
         }
 
         [HttpPost("AddUserToGroceryList")]
-        public async Task<IActionResult> AddUserToGroceryList([FromBody] GroceryListUserModel model)
+        public async Task<IActionResult> AddUserToGroceryListAsync([FromBody] GroceryListUserModel model)
         {
             try
             {
-                return Ok(await _groceryListService.AddUserToGroceryList(model));
+                return Ok(await _groceryListService.AddUserToGroceryListAsync(model));
             }
             catch (Exception e)
             {
@@ -140,7 +151,7 @@ namespace GrocListApi.Controllers
         }
 
         [HttpDelete("DeleteUserFromGroceryList")]
-        public async Task<IActionResult> DeleteUserFromGroceryList([FromBody] GroceryListUserModel model)
+        public async Task<IActionResult> DeleteUserFromGroceryListAsync([FromBody] GroceryListUserModel model)
         {
             try
             {
