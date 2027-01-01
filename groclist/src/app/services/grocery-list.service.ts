@@ -30,7 +30,7 @@ export class GroceryListService {
   }
 
   public updateList(targetList: IGroceryList): Observable<IGroceryList> {
-    return this.httpClient.put<IGroceryList>(`${config.groceryListAPI}/${targetList.id}`, targetList);
+    return this.httpClient.put<IGroceryList>(`${config.groceryListAPI}`, targetList);
   }
 
   public addListItem(groceryListItem: IGroceryListItem): Observable<IGroceryListItem> {
@@ -43,7 +43,7 @@ export class GroceryListService {
 
   public updateListItem(groceryListItem: IGroceryListItem): Observable<IGroceryListItem> {
 
-    return this.httpClient.put<IGroceryListItem>(`${config.groceryListItemAPI}/${groceryListItem.id}`, groceryListItem);
+    return this.httpClient.put<IGroceryListItem>(`${config.groceryListItemAPI}`, groceryListItem);
   }
 
   public suggestListItem(pValue: string): Observable<string[]> {

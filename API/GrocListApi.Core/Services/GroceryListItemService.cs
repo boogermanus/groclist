@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
+﻿using System.Net;
 using GrocListApi.Core.Interfaces;
 using GrocListApi.Core.Models;
 
@@ -8,10 +7,12 @@ namespace GrocListApi.Core.Services
     public class GroceryListItemService : IGroceryListItemService
     {
         private readonly IGroceryListItemRepository _groceryListItemRepository;
+        private readonly IGroceryListRepository _groceryListRepository;
 
-        public GroceryListItemService(IGroceryListItemRepository groceryListItemRepository)
+        public GroceryListItemService(IGroceryListItemRepository groceryListItemRepository, IGroceryListRepository groceryListRepository)
         {
             _groceryListItemRepository = groceryListItemRepository;
+            _groceryListRepository = groceryListRepository;
         }
         
         public async Task<IEnumerable<GroceryListItem>> GetAll()
@@ -32,12 +33,46 @@ namespace GrocListApi.Core.Services
 
         public async Task<GroceryListItem?> Update(GroceryListItem groceryListItem)
         {
-            return await _groceryListItemRepository.Update(groceryListItem);
-        }
+            var item = await _groceryListItemRepository.Get(groceryListItem.Id);
 
-        public async Task<GroceryListItem?> Delete(GroceryListItem groceryListItem)
+            if (item == null)
+                throw new HttpRequestException($"Grocery list item {groceryListItem.Id} not found", null, HttpStatusCode.NotFound);
+            
+            var list = await _groceryListRepository.Get(item.GroceryListId);
+            
+            if(list == null)
+                throw new HttpRequestException($"Grocery list {item.GroceryListId} not found", null, HttpStatusCode.NotFound);
+            
+            if(list.IsComplete)
+                throw new HttpRequestException(
+                    $"Grocery list item {groceryListItem.Id} cannot be updated because grocery list is complete", null,
+                    HttpStatusCode.Conflict);
+            
+            var result = await _groceryListItemRepository.Update(groceryListItem);
+
+            return result;
+        }
+        
+        public async Task<GroceryListItem?> Delete(int id)
         {
-            return await _groceryListItemRepository.Delete(groceryListItem.Id);
+            var item = await _groceryListItemRepository.Get(id);
+
+            if (item == null)
+                throw new HttpRequestException($"Grocery list item {id} not found", null, HttpStatusCode.NotFound);
+
+            var list = await _groceryListRepository.Get(item.GroceryListId);
+
+            if(list == null)
+                throw new HttpRequestException($"Grocery list {item.GroceryListId} not found", null, HttpStatusCode.NotFound);
+
+            if(list.IsComplete)
+                throw new HttpRequestException(
+                    $"Grocery list item {id} cannot be deleted because grocery list is complete", null,
+                    HttpStatusCode.Conflict);
+
+            var result = await _groceryListItemRepository.Delete(id);
+
+            return result;
         }
         
         public async Task<IEnumerable<string?>> GetSuggestions(string query)

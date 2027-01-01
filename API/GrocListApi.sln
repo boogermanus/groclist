@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GrocListApi.Core", "GrocLis
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GrocListApi.Infrastructure", "GrocListApi.Infrastructure\GrocListApi.Infrastructure.csproj", "{4FF36576-2324-4F1B-832B-BDA814358A63}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GrocListApi.Testing", "GrocListApi.Testing\GrocListApi.Testing.csproj", "{14AE9F58-6110-49F5-B25E-94A0FBC78589}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -17,9 +19,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 		Release|x64 = Release|x64
 		Release|x86 = Release|x86
-	EndGlobalSection
-	GlobalSection(SolutionProperties) = preSolution
-		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{2F09C989-5FC6-4F30-AAE8-6B5F33FEEC92}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -58,5 +57,20 @@ Global
 		{4FF36576-2324-4F1B-832B-BDA814358A63}.Release|x64.Build.0 = Release|Any CPU
 		{4FF36576-2324-4F1B-832B-BDA814358A63}.Release|x86.ActiveCfg = Release|Any CPU
 		{4FF36576-2324-4F1B-832B-BDA814358A63}.Release|x86.Build.0 = Release|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Debug|x64.Build.0 = Debug|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Debug|x86.Build.0 = Debug|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Release|Any CPU.Build.0 = Release|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Release|x64.ActiveCfg = Release|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Release|x64.Build.0 = Release|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Release|x86.ActiveCfg = Release|Any CPU
+		{14AE9F58-6110-49F5-B25E-94A0FBC78589}.Release|x86.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
 	EndGlobalSection
 EndGlobal

@@ -55,9 +55,8 @@ namespace GrocListApi.Infrastructure.Repositories
             if (string.IsNullOrWhiteSpace(text))
                 return [];
 
-            return await Entities.FromSql(
-                    FormattableStringFactory.Create($"SELECT * FROM GroceryList WHERE Name like '{text}%'")
-                )
+            return await Entities
+                .Where(e => e.Name!.StartsWith(text))
                 .Select(q => q.Name)
                 .Distinct()
                 .ToListAsync();

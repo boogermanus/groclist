@@ -1,6 +1,6 @@
-﻿using GrocListApi.Core.ApiModels;
+﻿using System.Net;
+using GrocListApi.Core.ApiModels;
 using GrocListApi.Core.Interfaces;
-using GrocListApi.Core.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,20 +17,7 @@ namespace GrocListApi.Controllers
             _groceryListItemService = groceryListItemService;
         }
 
-        // allow admin
-        // [AllowAnonymous]
-        // [HttpGet]
-        // public async Task<IActionResult> GetAll([FromQuery]string text)
-        // {
-        //     if (!string.IsNullOrEmpty(text))
-        //         return Ok(await _groceryListItemService.GetSuggestions(text));
-            
-        //     var all = await _groceryListItemService.GetAll();
-
-        //     return Ok(all.ToApiModels());
-        // }
-
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> Get(int id)
         {
             var item = await _groceryListItemService.Get(id);
@@ -42,7 +29,7 @@ namespace GrocListApi.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("getsuggestions")]
+        [HttpGet("GetSuggestions")]
         public async Task<IActionResult> GetSuggestions([FromQuery] string text)
         {
             var suggestions = await _groceryListItemService.GetSuggestions(text);
@@ -65,19 +52,24 @@ namespace GrocListApi.Controllers
             }
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Put(int id, [FromBody]GroceryListItemModel model)
+        [HttpPut]
+        public async Task<IActionResult> Put([FromBody]GroceryListItemModel model)
         {
             try
             {
-                var current = await _groceryListItemService.Get(id);
-
-                if (current == null)
-                    return NotFound();
 
                 var updated = await _groceryListItemService.Update(model.ToDomainModel());
 
                 return Ok(updated?.ToApiModel());
+            }
+            catch (HttpRequestException e)
+            {
+                return e.StatusCode switch
+                {
+                    HttpStatusCode.NotFound => NotFound(e.Message),
+                    HttpStatusCode.Conflict => Conflict(e.Message),
+                    _ => BadRequest(e.Message)
+                };
             }
             catch (Exception e)
             {
@@ -86,19 +78,23 @@ namespace GrocListApi.Controllers
             }
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
             try
             {
-                var current = await _groceryListItemService.Get(id);
+                var deleted = await _groceryListItemService.Delete(id);
 
-                if (current == null)
-                    return NotFound();
-
-                var updated = await _groceryListItemService.Delete(current);
-
-                return Ok(updated?.ToApiModel());
+                return Ok(deleted?.ToApiModel());
+            }
+            catch (HttpRequestException e)
+            {
+                return e.StatusCode switch
+                {
+                    HttpStatusCode.NotFound => NotFound(e.Message),
+                    HttpStatusCode.Conflict => Conflict(e.Message),
+                    _ => BadRequest(e.Message)
+                };
             }
             catch (Exception e)
             {

@@ -47,7 +47,7 @@ export class GrocListDetailComponent implements OnInit, OnDestroy {
   private readonly ID = 'id';
   public emailControl: FormControl<string> = new FormControl('', [Validators.required, Validators.email]);
   public userGroup: FormGroup;
-
+  public isCompleted: boolean = false;
   private readonly groceryListService = inject(GroceryListService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -68,7 +68,11 @@ export class GrocListDetailComponent implements OnInit, OnDestroy {
     });
 
     const id = +this.route.snapshot.params[this.ID];
-    this.groceryListService.getList(id).subscribe(list => this.groceryList = list);
+    this.groceryListService.getList(id).subscribe(list => {
+      this.groceryList = list
+      if(this.groceryList.isComplete)
+        this.isCompleted = true
+    });
 
     this.subscriptions.add(
       this.itemGroup
