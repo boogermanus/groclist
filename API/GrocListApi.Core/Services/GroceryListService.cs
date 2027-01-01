@@ -1,4 +1,5 @@
-﻿using GrocListApi.Core.ApiModels;
+﻿using System.Net;
+using GrocListApi.Core.ApiModels;
 using GrocListApi.Core.Interfaces;
 using GrocListApi.Core.Models;
 using Microsoft.AspNetCore.Identity;
@@ -21,7 +22,7 @@ namespace GrocListApi.Core.Services
             _userManager = userManager;
         }
 
-        public async Task<IEnumerable<GroceryList>> GetAll()
+        public async Task<IEnumerable<GroceryList>> GetAllAsync()
         {
             if (string.IsNullOrEmpty(_userService.CurrentUserId))
                 return await _groceryListRepository.GetAll();
@@ -29,7 +30,7 @@ namespace GrocListApi.Core.Services
             return await _groceryListRepository.GetGroceryListsForUser(_userService.CurrentUserId);
         }
 
-        public async Task<GroceryList?> Get(int id)
+        public async Task<GroceryList?> GetByIdAsync(int id)
         {
             var groceryList = await _groceryListRepository.Get(id);
 
@@ -43,7 +44,7 @@ namespace GrocListApi.Core.Services
             return groceryList;
         }
 
-        public async Task<GroceryList> Add(GroceryList groceryList)
+        public async Task<GroceryList> AddAsync(GroceryList groceryList)
         {
             groceryList.CreatedDate = DateTime.Now.ToUniversalTime();
             groceryList.IsComplete = false;
@@ -51,38 +52,60 @@ namespace GrocListApi.Core.Services
             return await _groceryListRepository.Add(groceryList);
         }
 
-        public async Task<GroceryList?> Update(GroceryList groceryList)
+        public async Task<GroceryList?> UpdateAsync(GroceryList groceryList)
         {
             var current = await _groceryListRepository.Get(groceryList.Id);
+
+            if (current == null)
+                throw new HttpRequestException($"Grocery list {groceryList.Id} not found", null, HttpStatusCode.NotFound);
+
             var users = await _groceryListUserRepository.GetGroceryListUsersForGroceryList(groceryList.Id);
-            if (current?.UserId != _userService.CurrentUserId && users.All(u => u.UserId != _userService.CurrentUserId))
+
+            if (current.UserId != _userService.CurrentUserId && users.All(u => u.UserId != _userService.CurrentUserId))
                 throw new UnauthorizedAccessException();
 
-            return await _groceryListRepository.Update(groceryList);
+            if (current.IsComplete)
+                throw new HttpRequestException(
+                    $"Grocery list {groceryList.Id} cannot be updated because it is complete", null,
+                    HttpStatusCode.Conflict);
+
+            var result = await _groceryListRepository.Update(groceryList);
+
+            return result;
         }
 
-        public async Task<GroceryList?> Delete(GroceryList groceryList)
+        public async Task<GroceryList?> DeleteAsync(int id)
         {
-            var current = await _groceryListRepository.Get(groceryList.Id);
+            var current = await _groceryListRepository.Get(id);
 
-            if (current?.UserId != _userService.CurrentUserId)
+            if (current == null)
+                throw new HttpRequestException($"Grocery list {id} not found", null, HttpStatusCode.NotFound);
+
+            if (current.UserId != _userService.CurrentUserId)
                 throw new UnauthorizedAccessException();
 
-            return await _groceryListRepository.Delete(groceryList.Id);
+            if (current.IsComplete)
+                throw new HttpRequestException(
+                    $"Grocery list {id} cannot be deleted because it is complete", null,
+                    HttpStatusCode.Conflict);
+
+            var result = await _groceryListRepository.Delete(id);
+
+            return result;
         }
 
-        public async Task<IEnumerable<GroceryList>> GetAllForUser()
+        public async Task<IEnumerable<GroceryList>> GetAllForUserAsync()
         {
             var lists = await _groceryListRepository.GetAllGroceryListForUser(_userService.CurrentUserId);
             return lists;
         }
 
-        public async Task<IEnumerable<string?>> GetSuggestions(string text)
+        public async Task<IEnumerable<string?>> GetSuggestionsAsync(string text)
         {
             return await _groceryListRepository.GetSuggestions(text);
         }
 
-        public async Task<GroceryListUserModel> AddUserToGroceryList(GroceryListUserModel model)
+        public async Task<GroceryListUserModel> AddUserToGroceryListAsync(GroceryListUserModel model)
         {
             var current = await _groceryListRepository.Get(model.GroceryListId);
             
