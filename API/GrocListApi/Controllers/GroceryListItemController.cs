@@ -6,8 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace GrocListApi.Controllers
 {
-    [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
+    [ApiController]
     public class GroceryListItemController : Controller
     {
         private readonly IGroceryListItemService _groceryListItemService;
@@ -20,15 +21,21 @@ namespace GrocListApi.Controllers
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetAsync(int id)
         {
-            var item = await _groceryListItemService.GetAsync(id);
+            try
+            {
+                var item = await _groceryListItemService.GetAsync(id);
 
-            if (item == null)
-                return NotFound();
+                if (item == null)
+                    return NotFound();
 
-            return Ok(item.ToApiModel());
+                return Ok(item.ToApiModel());
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                return Unauthorized(e.Message);
+            }
         }
 
-        [AllowAnonymous]
         [HttpGet("GetSuggestions")]
         public async Task<IActionResult> GetSuggestionsAsync([FromQuery] string text)
         {
@@ -44,6 +51,18 @@ namespace GrocListApi.Controllers
             {
                 var newItem = await _groceryListItemService.AddAsync(model.ToDomainModel());
                 return Ok(newItem.ToApiModel());
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                return Unauthorized(e.Message);
+            }
+            catch (HttpRequestException e)
+            {
+                return e.StatusCode switch
+                {
+                    HttpStatusCode.NotFound => NotFound(e.Message),
+                    _ => BadRequest(e.Message)
+                };
             }
             catch (Exception e)
             {
@@ -61,6 +80,10 @@ namespace GrocListApi.Controllers
                 var updated = await _groceryListItemService.UpdateAsync(model.ToDomainModel());
 
                 return Ok(updated?.ToApiModel());
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                return Unauthorized(e.Message);
             }
             catch (HttpRequestException e)
             {
@@ -86,6 +109,10 @@ namespace GrocListApi.Controllers
                 var deleted = await _groceryListItemService.DeleteAsync(id);
 
                 return Ok(deleted?.ToApiModel());
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                return Unauthorized(e.Message);
             }
             catch (HttpRequestException e)
             {
