@@ -329,26 +329,27 @@ public class GroceryListServiceTests : GroceryServiceTestsBase
     }
 
     [Test]
-    public async Task AddUserToGroceryList_UserDoesNotExist_Throws()
+    public async Task AddUserToGroceryList_UserDoesNotExist_ThrowsNotFound()
     {
         SetupList(CreateList());
         SetupUserLookup(null);
 
-        var exception = await Assert.ThrowsAsync<Exception>(
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(
             () => _service.AddUserToGroceryListAsync(CreateListUserModel()));
 
-        Assert.That(exception!.Message, Does.Contain(SharedUsername));
+        Assert.That(exception!.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        Assert.That(exception.Message, Does.Contain(SharedUsername));
         VerifyListUserNeverAdded();
     }
 
     [Test]
-    public async Task AddUserToGroceryList_UsernameIsEmpty_ThrowsWithoutLookup()
+    public async Task AddUserToGroceryList_UsernameIsEmpty_ThrowsNotFoundWithoutLookup()
     {
         var model = CreateListUserModel();
         model.Username = string.Empty;
         SetupList(CreateList());
 
-        await Assert.ThrowsAsync<Exception>(() => _service.AddUserToGroceryListAsync(model));
+        await AssertThrowsWithStatus(() => _service.AddUserToGroceryListAsync(model), HttpStatusCode.NotFound);
 
         _userManager.Verify(m => m.FindByNameAsync(It.IsAny<string>()), Times.Never);
         VerifyListUserNeverAdded();
