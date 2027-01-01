@@ -15,23 +15,23 @@ namespace GrocListApi.Core.Services
             _groceryListRepository = groceryListRepository;
         }
         
-        public async Task<IEnumerable<GroceryListItem>> GetAll()
+        public async Task<IEnumerable<GroceryListItem>> GetAllAsync()
         {
             return await _groceryListItemRepository.GetAll();
         }
 
-        public async Task<GroceryListItem?> Get(int id)
+        public async Task<GroceryListItem?> GetAsync(int id)
         {
             return await _groceryListItemRepository.Get(id);
         }
 
-        public async Task<GroceryListItem> Add(GroceryListItem groceryListItem)
+        public async Task<GroceryListItem> AddAsync(GroceryListItem groceryListItem)
         {
             groceryListItem.IsCollected = false;
             return await _groceryListItemRepository.Add(groceryListItem);
         }
 
-        public async Task<GroceryListItem?> Update(GroceryListItem groceryListItem)
+        public async Task<GroceryListItem?> UpdateAsync(GroceryListItem groceryListItem)
         {
             var item = await _groceryListItemRepository.Get(groceryListItem.Id);
 
@@ -53,7 +53,7 @@ namespace GrocListApi.Core.Services
             return result;
         }
         
-        public async Task<GroceryListItem?> Delete(int id)
+        public async Task<GroceryListItem?> DeleteAsync(int id)
         {
             var item = await _groceryListItemRepository.Get(id);
 
@@ -75,7 +75,7 @@ namespace GrocListApi.Core.Services
             return result;
         }
         
-        public async Task<IEnumerable<string?>> GetSuggestions(string query)
+        public async Task<IEnumerable<string?>> GetSuggestionsAsync(string query)
         {
             return await _groceryListItemRepository.GetSuggestions(query);
         }

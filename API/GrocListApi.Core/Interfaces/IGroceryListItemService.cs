@@ -6,11 +6,11 @@ namespace GrocListApi.Core.Interfaces
 {
     public interface IGroceryListItemService
     {
-        Task<IEnumerable<GroceryListItem>> GetAll();
-        Task<GroceryListItem?> Get(int id);
-        Task<GroceryListItem> Add(GroceryListItem groceryListItem);
-        Task<GroceryListItem?> Update(GroceryListItem groceryListItem);
-        Task<GroceryListItem?> Delete(int id);
-        Task<IEnumerable<string?>> GetSuggestions(string query);
+        Task<IEnumerable<GroceryListItem>> GetAllAsync();
+        Task<GroceryListItem?> GetAsync(int id);
+        Task<GroceryListItem> AddAsync(GroceryListItem groceryListItem);
+        Task<GroceryListItem?> UpdateAsync(GroceryListItem groceryListItem);
+        Task<GroceryListItem?> DeleteAsync(int id);
+        Task<IEnumerable<string?>> GetSuggestionsAsync(string query);
     }
 }

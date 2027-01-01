@@ -53,7 +53,7 @@ public class GroceryListItemServiceTests
         var items = new List<GroceryListItem> { CreateItem(), CreateItem(2) };
         _itemRepository.Setup(r => r.GetAll()).ReturnsAsync(items);
 
-        var result = await _service.GetAll();
+        var result = await _service.GetAllAsync();
 
         Assert.That(result, Is.SameAs(items));
     }
@@ -64,7 +64,7 @@ public class GroceryListItemServiceTests
         var item = CreateItem();
         _itemRepository.Setup(r => r.Get(ItemId)).ReturnsAsync(item);
 
-        var result = await _service.Get(ItemId);
+        var result = await _service.GetAsync(ItemId);
 
         Assert.That(result, Is.SameAs(item));
     }
@@ -74,7 +74,7 @@ public class GroceryListItemServiceTests
     {
         SetupItem(null);
 
-        var result = await _service.Get(ItemId);
+        var result = await _service.GetAsync(ItemId);
 
         Assert.That(result, Is.Null);
     }
@@ -91,7 +91,7 @@ public class GroceryListItemServiceTests
             .Callback(() => isCollectedWhenSaved = item.IsCollected)
             .ReturnsAsync(saved);
 
-        var result = await _service.Add(item);
+        var result = await _service.AddAsync(item);
 
         Assert.That(isCollectedWhenSaved, Is.False);
         Assert.That(result, Is.SameAs(saved));
@@ -107,7 +107,7 @@ public class GroceryListItemServiceTests
         SetupList(new GroceryList { Id = ListId });
         _itemRepository.Setup(r => r.Update(item)).ReturnsAsync(updated);
 
-        var result = await _service.Update(item);
+        var result = await _service.UpdateAsync(item);
 
         Assert.That(result, Is.SameAs(updated));
         _itemRepository.Verify(r => r.Update(item), Times.Once);
@@ -121,7 +121,7 @@ public class GroceryListItemServiceTests
         SetupItem(CreateItem());
         SetupList(new GroceryList { Id = ListId, IsComplete = true });
 
-        await AssertThrowsWithStatus(() => _service.Update(item), HttpStatusCode.Conflict);
+        await AssertThrowsWithStatus(() => _service.UpdateAsync(item), HttpStatusCode.Conflict);
 
         _listRepository.Verify(r => r.Get(ListId), Times.Once);
         _listRepository.Verify(r => r.Get(99), Times.Never);
@@ -132,7 +132,7 @@ public class GroceryListItemServiceTests
     {
         SetupItem(null);
 
-        await AssertThrowsWithStatus(() => _service.Update(CreateItem()), HttpStatusCode.NotFound);
+        await AssertThrowsWithStatus(() => _service.UpdateAsync(CreateItem()), HttpStatusCode.NotFound);
 
         VerifyNeverUpdated();
     }
@@ -143,7 +143,7 @@ public class GroceryListItemServiceTests
         SetupItem(CreateItem());
         SetupList(null);
 
-        await AssertThrowsWithStatus(() => _service.Update(CreateItem()), HttpStatusCode.NotFound);
+        await AssertThrowsWithStatus(() => _service.UpdateAsync(CreateItem()), HttpStatusCode.NotFound);
 
         VerifyNeverUpdated();
     }
@@ -154,7 +154,7 @@ public class GroceryListItemServiceTests
         SetupItem(CreateItem());
         SetupList(new GroceryList { Id = ListId, IsComplete = true });
 
-        await AssertThrowsWithStatus(() => _service.Update(CreateItem()), HttpStatusCode.Conflict);
+        await AssertThrowsWithStatus(() => _service.UpdateAsync(CreateItem()), HttpStatusCode.Conflict);
 
         VerifyNeverUpdated();
     }
@@ -167,7 +167,7 @@ public class GroceryListItemServiceTests
         SetupList(new GroceryList { Id = ListId });
         _itemRepository.Setup(r => r.Delete(ItemId)).ReturnsAsync(deleted);
 
-        var result = await _service.Delete(ItemId);
+        var result = await _service.DeleteAsync(ItemId);
 
         Assert.That(result, Is.SameAs(deleted));
         _itemRepository.Verify(r => r.Delete(ItemId), Times.Once);
@@ -178,7 +178,7 @@ public class GroceryListItemServiceTests
     {
         SetupItem(null);
 
-        await AssertThrowsWithStatus(() => _service.Delete(ItemId), HttpStatusCode.NotFound);
+        await AssertThrowsWithStatus(() => _service.DeleteAsync(ItemId), HttpStatusCode.NotFound);
 
         VerifyNeverDeleted();
     }
@@ -189,7 +189,7 @@ public class GroceryListItemServiceTests
         SetupItem(CreateItem());
         SetupList(null);
 
-        await AssertThrowsWithStatus(() => _service.Delete(ItemId), HttpStatusCode.NotFound);
+        await AssertThrowsWithStatus(() => _service.DeleteAsync(ItemId), HttpStatusCode.NotFound);
 
         VerifyNeverDeleted();
     }
@@ -200,7 +200,7 @@ public class GroceryListItemServiceTests
         SetupItem(CreateItem());
         SetupList(new GroceryList { Id = ListId, IsComplete = true });
 
-        await AssertThrowsWithStatus(() => _service.Delete(ItemId), HttpStatusCode.Conflict);
+        await AssertThrowsWithStatus(() => _service.DeleteAsync(ItemId), HttpStatusCode.Conflict);
 
         VerifyNeverDeleted();
     }
@@ -211,7 +211,7 @@ public class GroceryListItemServiceTests
         var suggestions = new List<string?> { "Milk", "Mint" };
         _itemRepository.Setup(r => r.GetSuggestions("Mi")).ReturnsAsync(suggestions);
 
-        var result = await _service.GetSuggestions("Mi");
+        var result = await _service.GetSuggestionsAsync("Mi");
 
         Assert.That(result, Is.SameAs(suggestions));
     }

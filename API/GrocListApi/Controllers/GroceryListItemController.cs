@@ -18,9 +18,9 @@ namespace GrocListApi.Controllers
         }
 
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> Get(int id)
+        public async Task<IActionResult> GetAsync(int id)
         {
-            var item = await _groceryListItemService.Get(id);
+            var item = await _groceryListItemService.GetAsync(id);
 
             if (item == null)
                 return NotFound();
@@ -30,19 +30,19 @@ namespace GrocListApi.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetSuggestions")]
-        public async Task<IActionResult> GetSuggestions([FromQuery] string text)
+        public async Task<IActionResult> GetSuggestionsAsync([FromQuery] string text)
         {
-            var suggestions = await _groceryListItemService.GetSuggestions(text);
+            var suggestions = await _groceryListItemService.GetSuggestionsAsync(text);
 
             return Ok(suggestions);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Post([FromBody] GroceryListItemModel model)
+        public async Task<IActionResult> PostAsync([FromBody] GroceryListItemModel model)
         {
             try
             {
-                var newItem = await _groceryListItemService.Add(model.ToDomainModel());
+                var newItem = await _groceryListItemService.AddAsync(model.ToDomainModel());
                 return Ok(newItem.ToApiModel());
             }
             catch (Exception e)
@@ -53,12 +53,12 @@ namespace GrocListApi.Controllers
         }
 
         [HttpPut]
-        public async Task<IActionResult> Put([FromBody]GroceryListItemModel model)
+        public async Task<IActionResult> PutAsync([FromBody]GroceryListItemModel model)
         {
             try
             {
 
-                var updated = await _groceryListItemService.Update(model.ToDomainModel());
+                var updated = await _groceryListItemService.UpdateAsync(model.ToDomainModel());
 
                 return Ok(updated?.ToApiModel());
             }
@@ -79,11 +79,11 @@ namespace GrocListApi.Controllers
         }
 
         [HttpDelete("{id:int}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> DeleteAsync(int id)
         {
             try
             {
-                var deleted = await _groceryListItemService.Delete(id);
+                var deleted = await _groceryListItemService.DeleteAsync(id);
 
                 return Ok(deleted?.ToApiModel());
             }
