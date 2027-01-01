@@ -15,7 +15,7 @@ import {ActivatedRoute, Router, RouterModule} from '@angular/router';
 import {GrocListFilterPipe} from "./groc-list-filter.pipe";
 import {GroceryList} from '../../models/grocery-list';
 import {MatButtonModule} from '@angular/material/button'
-import {IGroceryListUser} from "../../interfaces/igrocery-list-user";
+import {GrocListUserComponent} from "../groc-list-user/groc-list-user.component";
 
 @Component({
   standalone: true,
@@ -34,7 +34,8 @@ import {IGroceryListUser} from "../../interfaces/igrocery-list-user";
     MatTooltipModule,
     FormsModule,
     RouterModule,
-    GrocListFilterPipe
+    GrocListFilterPipe,
+    GrocListUserComponent
   ]
 })
 export class GrocListDetailComponent implements OnInit, OnDestroy {
@@ -45,8 +46,6 @@ export class GrocListDetailComponent implements OnInit, OnDestroy {
   public subscriptions: Subscription = new Subscription();
   public itemName: FormControl<string> = new FormControl('', [Validators.required, Validators.maxLength(35)]);
   private readonly ID = 'id';
-  public emailControl: FormControl<string> = new FormControl('', [Validators.required, Validators.email]);
-  public userGroup: FormGroup;
   public isCompleted: boolean = false;
   private readonly groceryListService = inject(GroceryListService);
   private readonly route = inject(ActivatedRoute);
@@ -61,10 +60,6 @@ export class GrocListDetailComponent implements OnInit, OnDestroy {
     this.itemGroup = this.formBuilder.group({
       itemName: this.itemName,
       hasCoupon: [false]
-    });
-
-    this.userGroup = this.formBuilder.group({
-      emailControl: this.emailControl
     });
 
     const id = +this.route.snapshot.params[this.ID];
@@ -101,10 +96,6 @@ export class GrocListDetailComponent implements OnInit, OnDestroy {
 
   public get isComplete(): boolean {
     return this.groceryList.items.length > 0 && this.groceryList.items.findIndex(i => !i.isCollected) === -1;
-  }
-
-  public get isEmail(): boolean {
-    return this.emailControl.hasError('email') && this.emailControl.touched;
   }
 
   public goBack(): void {
@@ -159,36 +150,5 @@ export class GrocListDetailComponent implements OnInit, OnDestroy {
 
   public print(): void {
     this.router.navigate(['/print', this.groceryList.id]);
-  }
-
-  public addUser(): void {
-    this.subscriptions.add(
-      this.groceryListService.addUserToGroceryList({
-        groceryListId: this.groceryList.id,
-        username: this.emailControl.value,
-      }).subscribe(
-        {
-          next: (data) => {
-            if (!this.groceryList.users.find(u => u.username === data.username)) {
-              this.groceryList.users.push(data);
-            }
-          },
-          error: (err) => console.log(err),
-        }
-      )
-    )
-  }
-
-  public deleteUser(user: IGroceryListUser): void {
-    this.subscriptions.add(
-      this.groceryListService.deleteUserFromGroceryList(user).subscribe({
-          next: (deleted) => {
-            const index = this.groceryList.users.findIndex(d => d.id === deleted.id);
-            this.groceryList.users.splice(index, 1);
-          },
-          error: (err) => console.log(err),
-        }
-      )
-    )
   }
 }

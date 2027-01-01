@@ -141,12 +141,22 @@ namespace GrocListApi.Controllers
             {
                 return Ok(await _groceryListService.AddUserToGroceryListAsync(model));
             }
+            catch (UnauthorizedAccessException e)
+            {
+                return Unauthorized(e.Message);
+            }
+            catch (HttpRequestException e)
+            {
+                return e.StatusCode switch
+                {
+                    HttpStatusCode.NotFound => NotFound(e.Message),
+                    HttpStatusCode.Conflict => Conflict(e.Message),
+                    _ => BadRequest(e.Message)
+                };
+            }
             catch (Exception e)
             {
-                if (e.Message.Contains("not found"))
-                    return NotFound();
-
-                return BadRequest(e);
+                return BadRequest(e.Message);
             }
         }
 
@@ -158,9 +168,22 @@ namespace GrocListApi.Controllers
                 var result = await _groceryListService.DeleteUserFromGroceryListAsync(model);
                 return Ok(result);
             }
+            catch (UnauthorizedAccessException e)
+            {
+                return Unauthorized(e.Message);
+            }
+            catch (HttpRequestException e)
+            {
+                return e.StatusCode switch
+                {
+                    HttpStatusCode.NotFound => NotFound(e.Message),
+                    HttpStatusCode.Conflict => Conflict(e.Message),
+                    _ => BadRequest(e.Message)
+                };
+            }
             catch (Exception e)
             {
-                return BadRequest(e);
+                return BadRequest(e.Message);
             }
         }
     }

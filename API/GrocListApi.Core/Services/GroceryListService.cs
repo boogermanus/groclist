@@ -120,7 +120,7 @@ namespace GrocListApi.Core.Services
             }
 
             if (existingUser == null)
-                throw new Exception($"User {model.Username} not found");
+                throw new HttpRequestException($"User {model.Username} not found", null, HttpStatusCode.NotFound);
 
             // see if the item exists
             var existing =
